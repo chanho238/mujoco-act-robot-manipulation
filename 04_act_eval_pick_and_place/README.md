@@ -13,7 +13,7 @@
   - 서랍 열기 Task도 열림 거리·그리퍼 열림·손잡이와의 거리 조건으로 판정
 - **원격조작 수집** (`src/collect_data.py`): 학습/검증 시범 분리 수집, 미저장 시범 폐기(Backspace), 저장 전 성공 상태 확인
 - **학습·평가** (`src/train.py`, `src/test.py`): epoch별 체크포인트 저장, 검증 행동 오차 기록, 시도별 결과 CSV/JSON 저장
-- **결과 재집계** (`src/summarize_results.py`): 가중치 없이 보관된 원본 결과로 표·그래프 재생성
+- **결과 재집계** (`src/summarize_results.py`): 가중치 없이 저장된 CSV·JSON을 대조하고 요약 JSON 생성
 
 ## 결과
 
@@ -26,15 +26,16 @@
 
 ### 체크포인트 선정에서 확인한 점
 
-검증 행동 오차가 가장 낮은 체크포인트가 실제 자율 실행에서는 작업을 잘 끝내지 못했습니다.
-그래서 **검증 오차와 시뮬레이터 작업 완료 여부를 함께 보고** 최종 모델을 선정했고, 모델 선정에 쓴 평가와 최종 성공률을 낸 평가는 seed를 분리했습니다.
+[검증 행동 오차](records/training/pick_place_joint/training_metrics.csv)는 시범과 예측 행동 사이의 평균 절대 오차입니다. [개발 평가](results/)에서는 시드 2020으로 각 후보를 세 번씩 실행했습니다. 성공 횟수가 같은 epoch 10과 15 중 검증 오차도 더 작은 epoch 10을 선택했습니다.
 
-| 체크포인트 | 개발 평가(3회) | 비고 |
-|---|---|---|
-| epoch 10 | 3/3 | 최종 선정 |
-| epoch 11 (검증 오차 최소) | 1/3 | |
-| epoch 15 | 3/3 | |
-| epoch 20 | 0/3 | |
+| 체크포인트 | 검증 MAE (rad) | 개발 평가 | 비고 |
+| --- | ---: | ---: | --- |
+| epoch 10 | 0.02516 | 3/3 | 최종 선정 |
+| epoch 11 | **0.02449** | 1/3 | 최소 검증 오차 |
+| epoch 15 | 0.02592 | 3/3 | |
+| epoch 20 | 0.16064 | 0/3 | |
+
+[최종 평가](results/pick_place_epoch_10_1793354296962094825.json)는 시드 3020으로 공의 초기 위치를 다시 뽑아 진행했습니다. 학습 때와 같은 범위에서 수행한 MuJoCo 실험입니다.
 
 ### 실패 사례
 
@@ -42,7 +43,20 @@
 
 ## 실행 방법
 
+### 보관된 평가 기록 확인
+
+저장소 루트에서 실행합니다. Python 표준 라이브러리로 성공 조건과 횟수, 시범 수, 학습 기록의 일치 여부를 검사하고 [요약 파일](records/analysis/results_summary.json)을 다시 씁니다. 모델 가중치나 GPU는 필요하지 않습니다.
+
 ```bash
+python 04_act_eval_pick_and_place/src/summarize_results.py
+```
+
+### 새 시범으로 학습하고 평가하기
+
+저장소 루트에서 시작합니다. 아래 명령은 WSL2 Ubuntu의 Bash 기준입니다. 시범 수집에는 화면과 키보드 입력이 필요하고 현재 평가 코드는 CUDA를 사용합니다. 새로 수집한 시범에 따라 성능은 달라질 수 있습니다.
+
+```bash
+cd 04_act_eval_pick_and_place
 conda create -n omy python=3.11 -y && conda activate omy
 pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
@@ -59,9 +73,6 @@ OMY_TASK=pick_place OMY_DEVICE=cuda OMY_EPOCHS=20 OMY_BATCH_SIZE=8 OMY_OUTPUT=..
 
 # 평가
 OMY_TASK=pick_place OMY_POLICY_ROOT=../train/pick_place_retrain/epoch_10 OMY_SEED=3020 OMY_EPISODES=30 python test.py
-
-# 보관된 결과 재집계 (프로젝트 루트에서, 가중치 불필요)
-python src/summarize_results.py
 ```
 
 조작 키: 방향키 XY 이동 · J/K 하강/상승 · H 정지 · Space 그리퍼 · Y/U 자세 회전 · 오른쪽 Shift 녹화 시작 · 왼쪽 Shift 저장 · Backspace 현재 시범 폐기
