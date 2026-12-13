@@ -1,6 +1,6 @@
-![MuJoCo에 구성한 OMY 로봇팔과 작업대, 초록색 공, 파란색 목표 트레이](04_act_eval_pick_and_place/records/figures/pick_place_environment.png)
-
 # OMY 로봇팔의 ACT 모방학습과 자율 조작 평가
+
+![MuJoCo에 구성한 OMY 로봇팔과 작업대, 초록색 공, 파란색 목표 트레이](04_act_eval_pick_and_place/records/figures/pick_place_environment.png)
 
 **사람의 동작을 가장 가깝게 예측한 모델이 공도 가장 잘 옮길까?**
 
