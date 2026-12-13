@@ -1,15 +1,17 @@
 # OMY 로봇팔의 ACT 모방학습과 자율 조작 평가
 
-![MuJoCo에 구성한 OMY 로봇팔과 작업대, 초록색 공, 파란색 목표 트레이](04_act_eval_pick_and_place/records/figures/pick_place_environment.png)
-
 **사람의 동작을 가장 가깝게 예측한 모델이 공도 가장 잘 옮길까?**
 
 MuJoCo에서 ROBOTIS OMY 로봇팔을 키보드로 조작해 시범을 수집하고, LeRobot의 ACT(Action Chunking Transformer)로 서랍 열기와 공 옮기기를 학습했습니다. 공 옮기기에서는 검증 오차가 가장 작은 모델이 개발 평가 3회 중 1회만 성공했습니다. 시뮬레이터에서 작업을 끝까지 수행하는지도 확인해 모델을 선택했습니다.
 
-| MuJoCo 자율 실행 | 성공 조건 | 결과 |
+## MuJoCo 실험 환경과 결과
+
+![공 옮기기 환경. 왼쪽은 OMY 로봇팔과 작업대, 오른쪽은 위에서 본 그리퍼와 목표 트레이](docs/pick-place-views.svg)
+
+| 작업 | 성공 조건 | 성공/시도 |
 | --- | --- | ---: |
-| [공 옮기기](04_act_eval_pick_and_place/results/pick_place_epoch_10_1793354296962094825.csv) | 공을 들어 트레이에 놓고 로봇팔이 물러난 뒤에도 공이 안정적으로 유지됨 | **26/30회** |
-| [서랍 열기](04_act_eval_pick_and_place/results/cabinet_epoch_20_1793117981905376268.csv) | 서랍을 10.5cm 이상 열고 그리퍼를 편 채 손잡이에서 10cm 이상 떨어진 상태를 0.3초 유지 | **21/30회** |
+| [공&nbsp;옮기기](04_act_eval_pick_and_place/results/pick_place_epoch_10_1793354296962094825.csv) | 공을 들어 트레이에 놓고 팔이 물러난 뒤 0.5초간 안정 상태 유지 | **26/30** |
+| [서랍&nbsp;열기](04_act_eval_pick_and_place/results/cabinet_epoch_20_1793117981905376268.csv) | 서랍을 10.5cm 이상 열고 그리퍼를 편 뒤 손잡이와 10cm 이상 거리 유지(0.3초) | **21/30** |
 
 [환경 구성](04_act_eval_pick_and_place/asset/scene_pick_place.xml) · [시범 수집](04_act_eval_pick_and_place/src/collect_data.py) · [ACT 학습](04_act_eval_pick_and_place/src/train.py) · [자율 실행](04_act_eval_pick_and_place/src/test.py) · [평가 기록](04_act_eval_pick_and_place/records/analysis/results_summary.json)
 
@@ -57,7 +59,7 @@ MuJoCo에서 ROBOTIS OMY 로봇팔을 키보드로 조작해 시범을 수집하
 | 관절공간 · 관절각과 그리퍼 | 32.72 mm | 3.82° | **0.050** |
 | 작업공간 · 말단 위치, 회전과 그리퍼 | **28.13 mm** | **0.059°** | 0.068 |
 
-세 학습 시드의 평균입니다. 두 모델의 출력을 같은 말단 좌표계에서 비교하자 작업공간 모델은 위치와 회전에서, 관절공간 모델은 그리퍼 제어에서 오차가 더 작았습니다. 이 표는 기록된 시범에 대한 예측 오차입니다. 상단의 서랍 열기 21/30회는 관절공간 정책을 별도로 실행한 결과입니다.
+세 학습 시드의 평균입니다. 두 모델의 출력을 같은 말단 좌표계에서 비교하자 작업공간 모델은 위치와 회전에서, 관절공간 모델은 그리퍼 제어에서 오차가 더 작았습니다. 이 표는 기록된 시범에 대한 예측 오차입니다. 상단 표의 서랍 열기 결과는 관절공간 정책을 별도로 실행한 결과입니다.
 
 [데이터 변환](03_act_joint_vs_workspace/src/make_paired.py) · [오차 계산](03_act_joint_vs_workspace/src/hw8_pose.py) · [시드별 결과](03_act_joint_vs_workspace/train/seed_repeat/20261022_160542_313720/seed_summary.json)
 
